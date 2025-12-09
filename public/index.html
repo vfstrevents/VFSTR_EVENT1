@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VFSTR Events Portal</title>
+    <link rel="stylesheet" href="css/style.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Firebase SDK (Frontend) -->
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore-compat.js"></script>
+    </style>
+</head>
+
+<body>
+    <!-- Loading Screen -->
+    <div id="loadingScreen">
+        <div class="loader-content">
+            <img src="images/logo.png" alt="VFSTR Logo" class="loader-logo">
+            <div class="spinner"></div>
+            <div class="loading-text">Loading Portal...</div>
+        </div>
+    </div>
+
+    <header class="app-header">
+        <div class="header-container">
+            <div class="brand-group">
+                <img src="images/logo.png" alt="VFSTR Logo" class="brand-logo">
+                <div class="brand-text">
+                    <h1>VFSTR</h1>
+                    <span class="brand-subtitle">Deemed to be University</span>
+                </div>
+            </div>
+            <div class="portal-badge">Events Portal</div>
+        </div>
+    </header>
+
+    <main class="hero-section">
+        <div class="hero-content">
+            <h2>Discover & Register for <br><span>University Events</span></h2>
+            <p>Your one-stop portal for all academic, cultural, and sports events at VFSTR.</p>
+            <a href="#events-section" class="btn btn-cta">Explore Events</a>
+        </div>
+    </main>
+
+    <section id="events-section" class="container">
+        <div class="section-header">
+            <h3>Happening Now</h3>
+        </div>
+
+        <!-- Ongoing Events Container -->
+        <div id="ongoing-events-container" class="events-grid ongoing-grid">
+            <!-- Ongoing events loaded here -->
+            <div class="loading-state" style="display:none;">No ongoing events at the moment.</div>
+        </div>
+
+        <div class="section-divider"></div>
+
+        <div class="section-header">
+            <h3>Upcoming Events</h3>
+            <div class="filters-bar">
+                <select id="filterDept" class="form-input filter-select">
+                    <option value="ALL">All Departments</option>
+                    <option value="CSE">CSE</option>
+                    <option value="ECE">ECE</option>
+                    <option value="EEE">EEE</option>
+                    <option value="MECH">MECH</option>
+                    <option value="CIVIL">CIVIL</option>
+                    <option value="IT">IT</option>
+                    <option value="BIOTECH">BIOTECH</option>
+                </select>
+                <select id="filterYear" class="form-input filter-select">
+                    <option value="All Years">All Years</option>
+                    <option value="First Year">First Year</option>
+                    <option value="Second Year">Second Year</option>
+                    <option value="Third Year">Third Year</option>
+                    <option value="Fourth Year">Fourth Year</option>
+                </select>
+                <select id="filterType" class="form-input filter-select">
+                    <option value="All Types">All Event Types</option>
+                    <option value="Workshop">Workshop</option>
+                    <option value="Seminar">Seminar</option>
+                    <option value="Hackathon">Hackathon</option>
+                    <option value="Technical Fest">Technical Fest</option>
+                    <option value="Cultural Fest">Cultural Fest</option>
+                    <option value="Sports">Sports</option>
+                    <option value="Conference">Conference</option>
+                    <option value="Guest Lecture">Guest Lecture</option>
+                </select>
+            </div>
+        </div>
+        <div id="events-grid" class="events-grid">
+            <!-- Events will be loaded here dynamically -->
+            <div class="loading-state">Loading events...</div>
+        </div>
+    </section>
+
+    <!-- Registration Modal -->
+    <!-- Registration Modal -->
+    <div id="registerModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalEventTitle">Register</h3>
+                <span onclick="closeModal()" class="close-modal">&times;</span>
+            </div>
+            <p id="modalOrganizerDetails" class="organizer-details"></p>
+            <div id="modalInstructions" class="modal-instructions hidden"></div>
+
+            <form id="registerForm" class="register-form">
+                <input type="hidden" id="modalEventId">
+
+                <div class="form-section">
+                    <h4 class="form-section-title">Personal Details</h4>
+                    <div class="form-grid">
+                        <div class="form-group-modal">
+                            <label>Full Name</label>
+                            <input type="text" id="regName" class="form-input-modal" placeholder="Enter full name"
+                                required>
+                        </div>
+                        <div class="form-group-modal">
+                            <label>Student ID</label>
+                            <input type="text" id="regId" class="form-input-modal" placeholder="e.g. 211FA04000"
+                                required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h4 class="form-section-title">Academic Details</h4>
+                    <div class="form-grid">
+                        <div class="form-group-modal">
+                            <label>Year</label>
+                            <select id="regYear" class="form-input-modal" required>
+                                <option value="">Select Year</option>
+                                <option value="1st Year">1st Year</option>
+                                <option value="2nd Year">2nd Year</option>
+                                <option value="3rd Year">3rd Year</option>
+                                <option value="4th Year">4th Year</option>
+                            </select>
+                        </div>
+                        <div id="fieldDept" class="form-group-modal">
+                            <label>Department</label>
+                            <select id="regDept" class="form-input-modal" required>
+                                <option value="">Select Department</option>
+                                <option value="CSE">CSE</option>
+                                <option value="ECE">ECE</option>
+                                <option value="EEE">EEE</option>
+                                <option value="MECH">MECH</option>
+                                <option value="CIVIL">CIVIL</option>
+                                <option value="BIOTECH">BIOTECH</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <div class="form-group-modal" id="fieldContact">
+                        <label>Contact Number</label>
+                        <input type="tel" id="regContact" class="form-input-modal" placeholder="10-digit mobile number"
+                            required>
+                    </div>
+                    <div class="form-group-modal" id="fieldFile">
+                        <label>Upload ID/Document (Optional)</label>
+                        <input type="file" id="regFile" class="form-input-modal file-input">
+                        <small style="color:#888; display:block; margin-top:5px;">Max size: 10MB</small>
+                    </div>
+                </div>
+
+                <!-- Team Members Section -->
+                <div id="teamMembersContainer" class="form-section team-section hidden">
+                    <div class="team-header">
+                        <label class="team-label">Team Members</label>
+                        <button type="button" id="addMemberBtn" class="btn btn-sm btn-outline">+ Add Member</button>
+                    </div>
+                    <div id="teamMembersList" class="team-list">
+                        <!-- Dynamic Inputs -->
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block">Confirm Registration</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Details Modal -->
+    <div id="detailsModal" class="modal hidden"
+        style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:1000; display:flex; justify-content:center; align-items:center;">
+        <div class="modal-content"
+            style="background:white; padding:2rem; border-radius:12px; width:90%; max-width:600px; position:relative; max-height: 90vh; overflow-y: auto;">
+            <span onclick="closeDetailsModal()"
+                style="position:absolute; top:15px; right:20px; font-size:1.5rem; cursor:pointer;">&times;</span>
+            <div id="detailsContent">
+                <!-- content populated by js -->
+            </div>
+        </div>
+    </div>
+
+    <footer class="app-footer">
+        <p>&copy; <span id="currentYear"></span> VFSTR Deemed to be University. <br>All rights reserved.</p>
+    </footer>
+
+    <script src="js/script.js?v=2"></script>
+    <script>
+        // Loading Screen Logic
+        window.addEventListener('load', () => {
+            const loader = document.getElementById('loadingScreen');
+            if (loader) {
+                setTimeout(() => {
+                    loader.style.opacity = '0';
+                    setTimeout(() => {
+                        loader.style.display = 'none';
+                    }, 500);
+                }, 800);
+            }
+        });
+    </script>
+</body>
+
+</html>

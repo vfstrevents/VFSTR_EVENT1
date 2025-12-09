@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - VFSTR Events</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore-compat.js"></script>
+    <style>
+        .admin-container {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            min-height: calc(100vh - 80px);
+            /* Minus header */
+        }
+
+        /* Loading Screen */
+        #loadingScreen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #fff;
+            z-index: 10000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.5s ease;
+        }
+
+        #loadingScreen img {
+            max-width: 150px;
+            margin-bottom: 1.5rem;
+        }
+
+        #loadingScreen h2 {
+            color: var(--primary-color);
+            font-size: 1.8rem;
+            text-align: center;
+            font-weight: 700;
+        }
+
+        .sidebar {
+            background: #fff;
+            border-right: 1px solid #eee;
+            padding: 2rem 1rem;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+        }
+
+        .sidebar-menu li {
+            margin-bottom: 0.5rem;
+        }
+
+        .sidebar-btn {
+            display: block;
+            width: 100%;
+            text-align: left;
+            padding: 1rem;
+            background: none;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            color: #666;
+            transition: all 0.3s;
+        }
+
+        .sidebar-btn:hover,
+        .sidebar-btn.active {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .main-content {
+            padding: 2rem;
+        }
+
+        .panel-section {
+            display: none;
+        }
+
+        .panel-section.active {
+            display: block;
+        }
+
+        /* Form Styles */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .full-width {
+            grid-column: span 2;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .form-input,
+        .form-textarea {
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+        }
+
+        .stats-cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+
+        .data-table th,
+        .data-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        .data-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+        }
+
+        .status-badge {
+            padding: 0.2rem 0.6rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            font-weight: bold;
+        }
+
+        .status-upcoming {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .status-ongoing {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .status-completed {
+            background: #eeeeee;
+            color: #757575;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 1rem;
+        }
+
+        .btn-full {
+            width: 100%;
+        }
+
+        /* Mobile Responsive Styles */
+        @media (max-width: 768px) {
+            .admin-container {
+                display: block;
+                /* Stack sidebar and main content */
+                min-height: auto;
+            }
+
+            .sidebar {
+                border-right: none;
+                border-bottom: 1px solid #eee;
+                padding: 1rem;
+                overflow-x: auto;
+                white-space: nowrap;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            .sidebar-menu {
+                display: flex;
+                gap: 0.5rem;
+            }
+
+            .sidebar-menu li {
+                margin-bottom: 0;
+                display: inline-block;
+            }
+
+            .sidebar-btn {
+                padding: 0.5rem 1rem;
+                border-radius: 20px;
+                border: 1px solid #eee;
+                font-size: 0.9rem;
+            }
+
+            .sidebar-btn.active {
+                border-color: var(--primary-color);
+            }
+
+            .main-content {
+                padding: 1.5rem 1rem;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+                /* Stack form fields */
+                gap: 1rem;
+            }
+
+            .full-width {
+                grid-column: span 1;
+            }
+
+            .stats-cards {
+                grid-template-columns: 1fr;
+                /* Stack stat cards */
+                gap: 1rem;
+            }
+
+            .data-table {
+                display: block;
+                overflow-x: auto;
+                white-space: nowrap;
+            }
+
+            /* Header adjustments */
+            header.app-header {
+                flex-direction: column;
+                gap: 1rem;
+                padding: 1rem;
+                text-align: center;
+            }
+
+            header.app-header nav {
+                width: 100%;
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Loading Screen -->
+    <div id="loadingScreen">
+        <img src="images/logo.png" alt="VFSTR Logo">
+        <h2>VFSTR Deemed to be University</h2>
+        <p id="loadingText" class="loading-text">Loading...</p>
+    </div>
+
+    <header class="app-header">
+        <div class="logo">
+            <img src="images/logo.png" alt="VFSTR" style="height: 40px; vertical-align: middle; margin-right: 10px;">
+            <h1 style="display: inline; vertical-align: middle;">VFSTR Admin</h1>
+        </div>
+        <nav>
+            <a href="index.html">View Site</a>
+            <button class="btn btn-outline" id="logoutBtn">Logout</button>
+        </nav>
+    </header>
+
+    <div class="admin-container">
+        <aside class="sidebar">
+            <ul class="sidebar-menu">
+                <li><button class="sidebar-btn active" onclick="showPanel('dashboard')">Dashboard</button></li>
+                <li><button class="sidebar-btn" onclick="showPanel('create-event')">Create New Event</button></li>
+                <li><button class="sidebar-btn" onclick="showPanel('manage-events')">Manage Events</button></li>
+                <li><button class="sidebar-btn" onclick="showPanel('archive')">Archive</button></li>
+            </ul>
+        </aside>
+
+        <main class="main-content">
+            <!-- Dashboard Overview -->
+            <section id="dashboard" class="panel-section active">
+                <h2>Overview</h2>
+                <div class="stats-cards">
+                    <div class="stat-card">
+                        <div class="stat-number" id="activeEventsCount">0</div>
+                        <div>Active Events</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="totalRegistrationsCount">0</div>
+                        <div>Total Registrations</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="archivedEventsCount">0</div>
+                        <div>Archived Events</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Create Event -->
+            <section id="create-event" class="panel-section">
+                <h2>Create New Event</h2>
+                <form id="createEventForm">
+                    <div class="form-grid">
+                        <div class="full-width">
+                            <label class="form-label">Event Title</label>
+                            <input type="text" id="eventTitle" class="form-input" required>
+                        </div>
+                        <div class="full-width">
+                            <label class="form-label">Description (Rules, Prizes, etc.)</label>
+                            <textarea id="eventDesc" class="form-textarea" rows="4" required></textarea>
+                        </div>
+
+                        <!-- New Fields -->
+                        <div>
+                            <label class="form-label">Organizer Name</label>
+                            <input type="text" id="organizerName" class="form-input" required>
+                        </div>
+                        <div>
+                            <label class="form-label">Organizer Contact</label>
+                            <input type="text" id="eventContact" class="form-input" required>
+                        </div>
+
+                        <div>
+                            <label class="form-label">Event Type</label>
+                            <select id="eventType" class="form-input" required>
+                                <option value="Workshop">Workshop</option>
+                                <option value="Seminar">Seminar</option>
+                                <option value="Hackathon">Hackathon</option>
+                                <option value="Technical Fest">Technical Fest</option>
+                                <option value="Cultural Fest">Cultural Fest</option>
+                                <option value="Sports">Sports</option>
+                                <option value="Conference">Conference</option>
+                                <option value="Guest Lecture">Guest Lecture</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="form-label">College Year</label>
+                            <select id="collegeYear" class="form-input" required>
+                                <option value="All Years">All Years</option>
+                                <option value="First Year">First Year</option>
+                                <option value="Second Year">Second Year</option>
+                                <option value="Third Year">Third Year</option>
+                                <option value="Fourth Year">Fourth Year</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="form-label">Department</label>
+                            <select id="department" class="form-input" required>
+                                <option value="ALL">ALL</option>
+                                <option value="CSE">CSE</option>
+                                <option value="ECE">ECE</option>
+                                <option value="EEE">EEE</option>
+                                <option value="MECH">MECH</option>
+                                <option value="CIVIL">CIVIL</option>
+                                <option value="IT">IT</option>
+                                <option value="BIOTECH">BIOTECH</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="form-label">Venue</label>
+                            <input type="text" id="eventVenue" class="form-input" required>
+                        </div>
+
+                        <!-- Date/Time -->
+                        <div>
+                            <label class="form-label">Start Time</label>
+                            <input type="datetime-local" id="eventStart" class="form-input" required>
+                        </div>
+                        <div>
+                            <label class="form-label">End Time</label>
+                            <input type="datetime-local" id="eventEnd" class="form-input" required>
+                        </div>
+                        <div>
+                            <label class="form-label">Registration Deadline</label>
+                            <input type="datetime-local" id="regDeadline" class="form-input" required>
+                        </div>
+                        <div class="full-width">
+                            <label class="form-label">Registration Instructions (Shown to User)</label>
+                            <textarea id="regInstructions" class="form-textarea" rows="3"
+                                placeholder="e.g. Please carry your college ID card. Payment must be made at the venue."></textarea>
+                        </div>
+                        <div class="full-width">
+                            <label class="form-label">Image URL (Optional)</label>
+                            <input type="text" id="eventImage" class="form-input" placeholder="https://...">
+                            <div style="margin-top: 10px;">
+                                <label class="form-label">Or Upload Image (Max 10MB)</label>
+                                <input type="file" id="eventImageFile" class="form-input" accept="image/*">
+                            </div>
+                            <img id="imagePreview" src="" alt="Image Preview"
+                                style="display:none; max-width: 100%; height: auto; margin-top: 10px; border-radius: 8px; border: 1px solid #ddd;">
+                        </div>
+                        <div>
+                            <label class="form-label">Registration Type</label>
+                            <select id="regType" class="form-input">
+                                <option value="Individual">Individual</option>
+                                <option value="Team">Team</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="form-label">Registration Limit (Total)</label>
+                            <input type="number" id="regLimit" class="form-input" min="1" placeholder="e.g. 50">
+                        </div>
+                        <div id="teamLimitContainer" style="display:none;">
+                            <label class="form-label">Max Team Size</label>
+                            <input type="number" id="teamSizeLimit" class="form-input" min="2" value="2">
+                        </div>
+                        <div class="full-width">
+                            <label class="form-label" style="display:block; margin-bottom:0.5rem;">Registration Form
+                                Options</label>
+                            <div style="display:flex; gap:1.5rem; flex-wrap:wrap;">
+                                <label style="display:flex; align-items:center;">
+                                    <input type="checkbox" id="askDept" checked> &nbsp; Ask Department
+                                </label>
+                                <label style="display:flex; align-items:center;">
+                                    <input type="checkbox" id="askContact" checked> &nbsp; Ask Contact
+                                </label>
+                                <label style="display:flex; align-items:center;">
+                                    <input type="checkbox" id="askFile" checked> &nbsp; Allow File Upload
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    <br>
+                    <button type="submit" class="btn btn-primary">Create Event</button>
+                    <p id="createMsg" style="margin-top: 1rem;"></p>
+                </form>
+            </section>
+
+            <!-- Manage Events -->
+            <section id="manage-events" class="panel-section">
+                <h2>Manage Events</h2>
+                <br>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                            <th>Registrants</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="eventsTableBody">
+                        <!-- Loaded dynamically -->
+                    </tbody>
+                </table>
+            </section>
+
+            <!-- Archive -->
+            <section id="archive" class="panel-section">
+                <h2>Archived Events</h2>
+                <br>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Completed Date</th>
+                            <th>Total Students</th>
+                            <th>Export</th>
+                        </tr>
+                    </thead>
+                    <tbody id="archiveTableBody">
+                        <!-- Loaded dynamically -->
+                    </tbody>
+                </table>
+            </section>
+        </main>
+    </div>
+
+    <script src="js/script.js"></script>
+    <script>
+        // Loading Screen Logic
+        window.addEventListener('load', () => {
+            const loader = document.getElementById('loadingScreen');
+            if (loader) {
+                setTimeout(() => {
+                    loader.style.opacity = '0';
+                    setTimeout(() => {
+                        loader.style.display = 'none';
+                    }, 500);
+                }, 800); // Minimum visibility time
+            }
+        });
+
+        // Admin Gatekeeper Logic
+        // Listen to Auth State
+        firebase.auth().onAuthStateChanged(user => {
+            if (user) {
+                // Check if user is in the global ADMIN_EMAILS list
+                const admins = (typeof ADMIN_EMAILS !== 'undefined') ? ADMIN_EMAILS : ['admin@vfstr.edu.in', 'testadmin@example.com', '25132008@vfstr.edu.in'];
+
+                if (admins.includes(user.email)) {
+                    // Authorized - Stay on page
+                    console.log("Admin Authorized:", user.email);
+                } else {
+                    // Unauthorized - Redirect
+                    console.warn("Access Denied for:", user.email);
+                    alert("Access Denied: You are not an administrator.");
+                    window.location.href = 'adminlogin.html';
+                }
+            } else {
+                // Not Logged In - Redirect
+                console.log("Not logged in, redirecting...");
+                window.location.href = 'adminlogin.html';
+            }
+        });
+
+        // Logout override for header button
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+            firebase.auth().signOut().then(() => {
+                window.location.href = 'adminlogin.html';
+            });
+        });
+
+        // Simple tab switcher
+        function showPanel(panelId) {
+            document.querySelectorAll('.panel-section').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.sidebar-btn').forEach(b => b.classList.remove('active'));
+
+            document.getElementById(panelId).classList.add('active');
+            // Highlight button (simple lookup)
+            event.target.classList.add('active');
+        }
+    </script>
+</body>
+
+</html>

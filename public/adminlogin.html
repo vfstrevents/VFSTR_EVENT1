@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login - VFSTR Events</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore-compat.js"></script>
+    <style>
+        /* Loading Screen */
+        #loadingScreen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #fff;
+            z-index: 10000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.5s ease;
+        }
+
+        #loadingScreen img {
+            max-width: 150px;
+            margin-bottom: 1.5rem;
+        }
+
+        #loadingScreen h2 {
+            color: var(--primary-color);
+            font-size: 1.8rem;
+            text-align: center;
+            font-weight: 700;
+        }
+
+        .login-container {
+            max-width: 400px;
+            margin: 5rem auto;
+            background: white;
+            padding: 2.5rem;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            text-align: center;
+        }
+
+        .login-header h2 {
+            margin-bottom: 0.5rem;
+            color: var(--primary-color);
+        }
+
+        .login-header p {
+            color: #666;
+            margin-bottom: 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus {
+            border-color: var(--primary-color);
+            outline: none;
+        }
+
+        .auth-btn {
+            width: 100%;
+            margin-bottom: 1rem;
+        }
+
+        #errorMessage {
+            color: var(--danger);
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+            display: none;
+        }
+
+        @media (max-width: 480px) {
+            .login-container {
+                margin: 2rem 1rem;
+                padding: 1.5rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Loading Screen -->
+    <div id="loadingScreen">
+        <img src="images/logo.png" alt="VFSTR Logo">
+        <h2>VFSTR Deemed to be University</h2>
+    </div>
+
+    <header class="app-header">
+        <div class="logo">
+            <img src="images/logo.png" alt="VFSTR" style="height: 40px; vertical-align: middle; margin-right: 10px;">
+            <h1 style="display: inline; vertical-align: middle;">VFSTR Events</h1>
+        </div>
+        <nav>
+            <a href="index.html">Home</a>
+        </nav>
+    </header>
+
+    <main class="login-container">
+        <div class="login-header">
+            <h2>Admin Portal</h2>
+            <p>Authorized personnel only</p>
+        </div>
+
+        <div id="errorMessage"></div>
+
+        <form id="adminLoginForm">
+            <div class="form-group">
+                <label for="adminEmail">Admin ID or Email</label>
+                <input type="text" id="adminEmail" required placeholder="ID Number (e.g. 25132008)">
+            </div>
+            <div class="form-group">
+                <label for="adminPassword">Password</label>
+                <input type="password" id="adminPassword" required placeholder="••••••••">
+            </div>
+            <button type="submit" class="btn btn-primary auth-btn">Login to Dashboard</button>
+        </form>
+    </main>
+
+    <footer class="app-footer">
+        <p>&copy; 2025 VFSTR Deemed to be University. All rights reserved.</p>
+        <p style="margin-top: 5px; font-size: 0.8rem;"><a href="index.html" style="color: #999;">Back to Home</a></p>
+    </footer>
+
+    <script src="js/script.js"></script>
+    <script>
+        // Loading Screen Logic
+        window.addEventListener('load', () => {
+            const loader = document.getElementById('loadingScreen');
+            if (loader) {
+                setTimeout(() => {
+                    loader.style.opacity = '0';
+                    setTimeout(() => {
+                        loader.style.display = 'none';
+                    }, 500);
+                }, 800);
+            }
+        });
+
+        const adminForm = document.getElementById('adminLoginForm');
+        const errorDiv = document.getElementById('errorMessage');
+
+        if (adminForm) {
+            adminForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                let emailInput = document.getElementById('adminEmail').value.trim();
+                let password = document.getElementById('adminPassword').value;
+
+                // Auto-append domain if just ID is entered
+                let email = emailInput;
+                if (!email.includes('@')) {
+                    email += '@vfstr.edu.in';
+                }
+
+                errorDiv.style.display = 'none';
+
+                firebase.auth().signInWithEmailAndPassword(email, password)
+                    .then((userCredential) => {
+                        // Check Authorization logic immediately upon success
+                        const user = userCredential.user;
+
+                        // Fallback definition
+                        const admins = (typeof ADMIN_EMAILS !== 'undefined') ? ADMIN_EMAILS : ['admin@vfstr.edu.in', 'testadmin@example.com', '25132008@vfstr.edu.in'];
+
+                        if (admins.includes(user.email)) {
+                            // Valid Admin
+                            window.location.href = 'admin.html';
+                        } else {
+                            // Not an admin
+                            throw new Error("Access Denied: You are not authorized.");
+                        }
+                    })
+                    .catch(error => {
+                        console.error("Login Error:", error);
+
+                        // Special Fallback for the requested Admin ID: Auto-create if not found
+                        // Note: 'auth/invalid-login-credentials' is returned for both wrong password and user not found in newer versions
+                        if ((error.code === 'auth/user-not-found' || error.code === 'auth/invalid-login-credentials') && emailInput === '25132008') {
+                            console.log("Attempting auto-creation for 25132008...");
+                            return firebase.auth().createUserWithEmailAndPassword(email, password)
+                                .then(() => {
+                                    console.log("Auto-created Admin User");
+                                    window.location.href = 'admin.html';
+                                })
+                                .catch(createError => {
+                                    console.error("Creation Error:", createError);
+                                    // If creation failed but it was invalid-login-credentials, it might mean user exists but password IS wrong
+                                    if (createError.code === 'auth/email-already-in-use') {
+                                        errorDiv.textContent = "Invalid password for Admin ID 25132008.";
+                                    } else {
+                                        errorDiv.textContent = createError.message;
+                                    }
+                                    errorDiv.style.display = 'block';
+                                });
+                        } else {
+                            // General Error
+                            if (error.message.includes("Access Denied")) {
+                                // Sign out if they managed to login but weren't authz
+                                firebase.auth().signOut();
+                            }
+                            errorDiv.textContent = "Invalid ID or Password.";
+                            errorDiv.style.display = 'block';
+                        }
+                    });
+            });
+        }
+    </script>
+</body>
+
+</html>
