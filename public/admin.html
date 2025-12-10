@@ -5,551 +5,478 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Dashboard - VFSTR Events</title>
+    <!-- CSS -->
     <link rel="stylesheet" href="css/style.css">
+    <!-- Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- Firebase SDK -->
     <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore-compat.js"></script>
-    <style>
-        .admin-container {
-            display: grid;
-            grid-template-columns: 250px 1fr;
-            min-height: calc(100vh - 80px);
-            /* Minus header */
-        }
-
-        /* Loading Screen */
-        #loadingScreen {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: #fff;
-            z-index: 10000;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            transition: opacity 0.5s ease;
-        }
-
-        #loadingScreen img {
-            max-width: 150px;
-            margin-bottom: 1.5rem;
-        }
-
-        #loadingScreen h2 {
-            color: var(--primary-color);
-            font-size: 1.8rem;
-            text-align: center;
-            font-weight: 700;
-        }
-
-        .sidebar {
-            background: #fff;
-            border-right: 1px solid #eee;
-            padding: 2rem 1rem;
-        }
-
-        .sidebar-menu {
-            list-style: none;
-        }
-
-        .sidebar-menu li {
-            margin-bottom: 0.5rem;
-        }
-
-        .sidebar-btn {
-            display: block;
-            width: 100%;
-            text-align: left;
-            padding: 1rem;
-            background: none;
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 1rem;
-            color: #666;
-            transition: all 0.3s;
-        }
-
-        .sidebar-btn:hover,
-        .sidebar-btn.active {
-            background: var(--primary-color);
-            color: white;
-        }
-
-        .main-content {
-            padding: 2rem;
-        }
-
-        .panel-section {
-            display: none;
-        }
-
-        .panel-section.active {
-            display: block;
-        }
-
-        /* Form Styles */
-        .form-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 1.5rem;
-        }
-
-        .full-width {
-            grid-column: span 2;
-        }
-
-        .form-label {
-            display: block;
-            margin-bottom: 0.5rem;
-            font-weight: 500;
-        }
-
-        .form-input,
-        .form-textarea {
-            width: 100%;
-            padding: 0.8rem;
-            border: 1px solid #ddd;
-            border-radius: 6px;
-        }
-
-        .stats-cards {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 1.5rem;
-            margin-bottom: 2rem;
-        }
-
-        .stat-card {
-            background: white;
-            padding: 1.5rem;
-            border-radius: 12px;
-            box-shadow: var(--shadow);
-            text-align: center;
-        }
-
-        .stat-number {
-            font-size: 2.5rem;
-            font-weight: 700;
-            color: var(--primary-color);
-        }
-
-        .data-table {
-            width: 100%;
-            border-collapse: collapse;
-            background: white;
-            border-radius: 8px;
-            overflow: hidden;
-            box-shadow: var(--shadow);
-        }
-
-        .data-table th,
-        .data-table td {
-            padding: 1rem;
-            text-align: left;
-            border-bottom: 1px solid #eee;
-        }
-
-        .data-table th {
-            background: #f8f9fa;
-            font-weight: 600;
-        }
-
-        .status-badge {
-            padding: 0.2rem 0.6rem;
-            border-radius: 20px;
-            font-size: 0.8rem;
-            text-transform: uppercase;
-            font-weight: bold;
-        }
-
-        .status-upcoming {
-            background: #e3f2fd;
-            color: #1976d2;
-        }
-
-        .status-ongoing {
-            background: #e8f5e9;
-            color: #2e7d32;
-        }
-
-        .status-completed {
-            background: #eeeeee;
-            color: #757575;
-        }
-
-        .form-group input {
-            width: 100%;
-            padding: 0.8rem;
-            border: 1px solid #ddd;
-            border-radius: 6px;
-            font-size: 1rem;
-        }
-
-        .btn-full {
-            width: 100%;
-        }
-
-        /* Mobile Responsive Styles */
-        @media (max-width: 768px) {
-            .admin-container {
-                display: block;
-                /* Stack sidebar and main content */
-                min-height: auto;
-            }
-
-            .sidebar {
-                border-right: none;
-                border-bottom: 1px solid #eee;
-                padding: 1rem;
-                overflow-x: auto;
-                white-space: nowrap;
-                -webkit-overflow-scrolling: touch;
-            }
-
-            .sidebar-menu {
-                display: flex;
-                gap: 0.5rem;
-            }
-
-            .sidebar-menu li {
-                margin-bottom: 0;
-                display: inline-block;
-            }
-
-            .sidebar-btn {
-                padding: 0.5rem 1rem;
-                border-radius: 20px;
-                border: 1px solid #eee;
-                font-size: 0.9rem;
-            }
-
-            .sidebar-btn.active {
-                border-color: var(--primary-color);
-            }
-
-            .main-content {
-                padding: 1.5rem 1rem;
-            }
-
-            .form-grid {
-                grid-template-columns: 1fr;
-                /* Stack form fields */
-                gap: 1rem;
-            }
-
-            .full-width {
-                grid-column: span 1;
-            }
-
-            .stats-cards {
-                grid-template-columns: 1fr;
-                /* Stack stat cards */
-                gap: 1rem;
-            }
-
-            .data-table {
-                display: block;
-                overflow-x: auto;
-                white-space: nowrap;
-            }
-
-            /* Header adjustments */
-            header.app-header {
-                flex-direction: column;
-                gap: 1rem;
-                padding: 1rem;
-                text-align: center;
-            }
-
-            header.app-header nav {
-                width: 100%;
-                justify-content: center;
-                flex-wrap: wrap;
-            }
-        }
-    </style>
 </head>
 
-<body>
+<body class="admin-body">
     <!-- Loading Screen -->
-    <div id="loadingScreen">
-        <img src="images/logo.png" alt="VFSTR Logo">
-        <h2>VFSTR Deemed to be University</h2>
-        <p id="loadingText" class="loading-text">Loading...</p>
+    <div id="loadingScreen" class="loading-screen">
+        <div class="loader-content">
+            <div class="spinner"></div>
+            <img src="images/logo.png" alt="VFSTR Logo" class="loader-logo">
+            <h2 id="loadingTitle">Processing</h2>
+            <p id="loadingText">Please wait...</p>
+        </div>
     </div>
 
-    <header class="app-header">
-        <div class="logo">
-            <img src="images/logo.png" alt="VFSTR" style="height: 40px; vertical-align: middle; margin-right: 10px;">
-            <h1 style="display: inline; vertical-align: middle;">VFSTR Admin</h1>
+    <!-- Mobile Header -->
+    <header class="admin-mobile-header">
+        <div class="logo-area">
+            <img src="images/logo.png" alt="Logo">
+            <h3>VFSTR Admin</h3>
         </div>
-        <nav>
-            <a href="index.html">View Site</a>
-            <button class="btn btn-outline" id="logoutBtn">Logout</button>
-        </nav>
+        <button id="sidebarToggle" class="icon-btn">
+            <i class="fas fa-bars"></i>
+        </button>
     </header>
 
-    <div class="admin-container">
-        <aside class="sidebar">
-            <ul class="sidebar-menu">
-                <li><button class="sidebar-btn active" onclick="showPanel('dashboard')">Dashboard</button></li>
-                <li><button class="sidebar-btn" onclick="showPanel('create-event')">Create New Event</button></li>
-                <li><button class="sidebar-btn" onclick="showPanel('manage-events')">Manage Events</button></li>
-                <li><button class="sidebar-btn" onclick="showPanel('archive')">Archive</button></li>
-            </ul>
+    <div class="admin-layout">
+        <!-- Sidebar -->
+        <aside class="admin-sidebar" id="adminSidebar">
+            <div class="sidebar-header">
+                <img src="images/logo.png" alt="Logo">
+                <h2>VFSTR Admin</h2>
+            </div>
+
+            <nav class="sidebar-nav">
+                <ul>
+                    <li>
+                        <button class="nav-item active" onclick="showPanel('dashboard')">
+                            <i class="fas fa-chart-pie"></i>
+                            <span>Dashboard</span>
+                        </button>
+                    </li>
+                    <li>
+                        <button class="nav-item" onclick="showPanel('create-event')">
+                            <i class="fas fa-plus-circle"></i>
+                            <span>Create Event</span>
+                        </button>
+                    </li>
+                    <li>
+                        <button class="nav-item" onclick="showPanel('manage-events')">
+                            <i class="fas fa-list-alt"></i>
+                            <span>Manage Events</span>
+                        </button>
+                    </li>
+                    <li>
+                        <button class="nav-item" onclick="showPanel('archive')">
+                            <i class="fas fa-archive"></i>
+                            <span>Archive</span>
+                        </button>
+                    </li>
+                </ul>
+            </nav>
+
+            <div class="sidebar-footer">
+                <a href="index.html" class="nav-item secondary">
+                    <i class="fas fa-external-link-alt"></i>
+                    <span>View Site</span>
+                </a>
+                <button id="logoutBtn" class="nav-item logout">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Logout</span>
+                </button>
+            </div>
         </aside>
 
-        <main class="main-content">
+        <!-- Main Content -->
+        <main class="admin-main">
             <!-- Dashboard Overview -->
             <section id="dashboard" class="panel-section active">
-                <h2>Overview</h2>
-                <div class="stats-cards">
-                    <div class="stat-card">
-                        <div class="stat-number" id="activeEventsCount">0</div>
-                        <div>Active Events</div>
+                <div class="section-header-admin">
+                    <h1>Dashboard Overview</h1>
+                    <p>Welcome back, Admin</p>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card primary">
+                        <div class="icon-box">
+                            <i class="fas fa-calendar-check"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="activeEventsCount">0</h3>
+                            <p>Active Events</p>
+                        </div>
                     </div>
-                    <div class="stat-card">
-                        <div class="stat-number" id="totalRegistrationsCount">0</div>
-                        <div>Total Registrations</div>
+                    <div class="stat-card success">
+                        <div class="icon-box">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="totalRegistrationsCount">0</h3>
+                            <p>Total Registrations</p>
+                        </div>
                     </div>
-                    <div class="stat-card">
-                        <div class="stat-number" id="archivedEventsCount">0</div>
-                        <div>Archived Events</div>
+                    <div class="stat-card warning">
+                        <div class="icon-box">
+                            <i class="fas fa-box-archive"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="archivedEventsCount">0</h3>
+                            <p>Archived Events</p>
+                        </div>
                     </div>
                 </div>
             </section>
 
             <!-- Create Event -->
             <section id="create-event" class="panel-section">
-                <h2>Create New Event</h2>
-                <form id="createEventForm">
-                    <div class="form-grid">
-                        <div class="full-width">
-                            <label class="form-label">Event Title</label>
-                            <input type="text" id="eventTitle" class="form-input" required>
-                        </div>
-                        <div class="full-width">
-                            <label class="form-label">Description (Rules, Prizes, etc.)</label>
-                            <textarea id="eventDesc" class="form-textarea" rows="4" required></textarea>
-                        </div>
+                <div class="section-header-admin">
+                    <h1>Create New Event</h1>
+                    <p>Fill in the details to publish a new event.</p>
+                </div>
 
-                        <!-- New Fields -->
-                        <div>
-                            <label class="form-label">Organizer Name</label>
-                            <input type="text" id="organizerName" class="form-input" required>
-                        </div>
-                        <div>
-                            <label class="form-label">Organizer Contact</label>
-                            <input type="text" id="eventContact" class="form-input" required>
-                        </div>
-
-                        <div>
-                            <label class="form-label">Event Type</label>
-                            <select id="eventType" class="form-input" required>
-                                <option value="Workshop">Workshop</option>
-                                <option value="Seminar">Seminar</option>
-                                <option value="Hackathon">Hackathon</option>
-                                <option value="Technical Fest">Technical Fest</option>
-                                <option value="Cultural Fest">Cultural Fest</option>
-                                <option value="Sports">Sports</option>
-                                <option value="Conference">Conference</option>
-                                <option value="Guest Lecture">Guest Lecture</option>
-                                <option value="Other">Other</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="form-label">College Year</label>
-                            <select id="collegeYear" class="form-input" required>
-                                <option value="All Years">All Years</option>
-                                <option value="First Year">First Year</option>
-                                <option value="Second Year">Second Year</option>
-                                <option value="Third Year">Third Year</option>
-                                <option value="Fourth Year">Fourth Year</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="form-label">Department</label>
-                            <select id="department" class="form-input" required>
-                                <option value="ALL">ALL</option>
-                                <option value="CSE">CSE</option>
-                                <option value="ECE">ECE</option>
-                                <option value="EEE">EEE</option>
-                                <option value="MECH">MECH</option>
-                                <option value="CIVIL">CIVIL</option>
-                                <option value="IT">IT</option>
-                                <option value="BIOTECH">BIOTECH</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="form-label">Venue</label>
-                            <input type="text" id="eventVenue" class="form-input" required>
-                        </div>
-
-                        <!-- Date/Time -->
-                        <div>
-                            <label class="form-label">Start Time</label>
-                            <input type="datetime-local" id="eventStart" class="form-input" required>
-                        </div>
-                        <div>
-                            <label class="form-label">End Time</label>
-                            <input type="datetime-local" id="eventEnd" class="form-input" required>
-                        </div>
-                        <div>
-                            <label class="form-label">Registration Deadline</label>
-                            <input type="datetime-local" id="regDeadline" class="form-input" required>
-                        </div>
-                        <div class="full-width">
-                            <label class="form-label">Registration Instructions (Shown to User)</label>
-                            <textarea id="regInstructions" class="form-textarea" rows="3"
-                                placeholder="e.g. Please carry your college ID card. Payment must be made at the venue."></textarea>
-                        </div>
-                        <div class="full-width">
-                            <label class="form-label">Image URL (Optional)</label>
-                            <input type="text" id="eventImage" class="form-input" placeholder="https://...">
-                            <div style="margin-top: 10px;">
-                                <label class="form-label">Or Upload Image (Max 10MB)</label>
-                                <input type="file" id="eventImageFile" class="form-input" accept="image/*">
+                <div class="card form-card">
+                    <form id="createEventForm">
+                        <div class="form-grid">
+                            <div class="full-width">
+                                <label class="gl-label">Event Title</label>
+                                <div class="input-group">
+                                    <i class="fas fa-heading"></i>
+                                    <input type="text" id="eventTitle" class="gl-input" placeholder="Enter event title"
+                                        required>
+                                </div>
                             </div>
-                            <img id="imagePreview" src="" alt="Image Preview"
-                                style="display:none; max-width: 100%; height: auto; margin-top: 10px; border-radius: 8px; border: 1px solid #ddd;">
-                        </div>
-                        <div>
-                            <label class="form-label">Registration Type</label>
-                            <select id="regType" class="form-input">
-                                <option value="Individual">Individual</option>
-                                <option value="Team">Team</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="form-label">Registration Limit (Total)</label>
-                            <input type="number" id="regLimit" class="form-input" min="1" placeholder="e.g. 50">
-                        </div>
-                        <div id="teamLimitContainer" style="display:none;">
-                            <label class="form-label">Max Team Size</label>
-                            <input type="number" id="teamSizeLimit" class="form-input" min="2" value="2">
-                        </div>
-                        <div class="full-width">
-                            <label class="form-label" style="display:block; margin-bottom:0.5rem;">Registration Form
-                                Options</label>
-                            <div style="display:flex; gap:1.5rem; flex-wrap:wrap;">
-                                <label style="display:flex; align-items:center;">
-                                    <input type="checkbox" id="askDept" checked> &nbsp; Ask Department
-                                </label>
-                                <label style="display:flex; align-items:center;">
-                                    <input type="checkbox" id="askContact" checked> &nbsp; Ask Contact
-                                </label>
-                                <label style="display:flex; align-items:center;">
-                                    <input type="checkbox" id="askFile" checked> &nbsp; Allow File Upload
-                                </label>
+
+                            <div class="full-width">
+                                <label class="gl-label">Description</label>
+                                <div class="input-group textarea-group">
+                                    <textarea id="eventDesc" class="gl-input" rows="4"
+                                        placeholder="Event details, rules, prizes..." required></textarea>
+                                </div>
+                            </div>
+
+                            <!-- Organizer Info -->
+                            <div>
+                                <label class="gl-label">Organizer Name</label>
+                                <div class="input-group">
+                                    <i class="fas fa-user-tie"></i>
+                                    <input type="text" id="organizerName" class="gl-input" required>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="gl-label">Organizer Contact</label>
+                                <div class="input-group">
+                                    <i class="fas fa-phone"></i>
+                                    <input type="text" id="eventContact" class="gl-input" required>
+                                </div>
+                            </div>
+
+                            <!-- Student Coordinator Info -->
+                            <div>
+                                <label class="gl-label">Student Coordinator Name</label>
+                                <div class="input-group">
+                                    <i class="fas fa-user-graduate"></i>
+                                    <input type="text" id="studentCoordinatorName" class="gl-input"
+                                        placeholder="Optional">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="gl-label">Student Coordinator Contact</label>
+                                <div class="input-group">
+                                    <i class="fas fa-phone"></i>
+                                    <input type="text" id="studentCoordinatorContact" class="gl-input"
+                                        placeholder="Optional">
+                                </div>
+                            </div>
+
+                            <!-- Type & Audience -->
+                            <div>
+                                <label class="gl-label">Event Type</label>
+                                <div class="input-group">
+                                    <i class="fas fa-tag"></i>
+                                    <select id="eventType" class="gl-input" required>
+                                        <option value="Workshop">Workshop</option>
+                                        <option value="Seminar">Seminar</option>
+                                        <option value="Hackathon">Hackathon</option>
+                                        <option value="Technical Fest">Technical Fest</option>
+                                        <option value="Cultural Fest">Cultural Fest</option>
+                                        <option value="Sports">Sports</option>
+                                        <option value="Conference">Conference</option>
+                                        <option value="Guest Lecture">Guest Lecture</option>
+                                        <option value="Other">Other</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="gl-label">Target Year</label>
+                                <div class="input-group">
+                                    <i class="fas fa-graduation-cap"></i>
+                                    <select id="collegeYear" class="gl-input" required>
+                                        <option value="All Years">All Years</option>
+                                        <option value="First Year">First Year</option>
+                                        <option value="Second Year">Second Year</option>
+                                        <option value="Third Year">Third Year</option>
+                                        <option value="Fourth Year">Fourth Year</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="gl-label">Department</label>
+                                <div class="input-group">
+                                    <i class="fas fa-building"></i>
+                                    <select id="department" class="gl-input" required>
+                                        <option value="ALL">ALL</option>
+                                        <option value="CSE">CSE</option>
+                                        <option value="ECE">ECE</option>
+                                        <option value="EEE">EEE</option>
+                                        <option value="MECH">MECH</option>
+                                        <option value="CIVIL">CIVIL</option>
+                                        <option value="IT">IT</option>
+                                        <option value="BIOTECH">BIOTECH</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="gl-label">Venue</label>
+                                <div class="input-group">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                    <input type="text" id="eventVenue" class="gl-input" required>
+                                </div>
+                            </div>
+
+                            <!-- Date/Time -->
+                            <div>
+                                <label class="gl-label">Start Time</label>
+                                <div class="input-group">
+                                    <input type="datetime-local" id="eventStart" class="gl-input" required>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="gl-label">End Time</label>
+                                <div class="input-group">
+                                    <input type="datetime-local" id="eventEnd" class="gl-input" required>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="gl-label">Registration Deadline</label>
+                                <div class="input-group">
+                                    <input type="datetime-local" id="regDeadline" class="gl-input" required>
+                                </div>
+                            </div>
+
+                            <div class="full-width">
+                                <label class="gl-label">Registration Instructions</label>
+                                <div class="input-group">
+                                    <textarea id="regInstructions" class="gl-input" rows="2"
+                                        placeholder="e.g. Carry ID card, Payment at venue..."></textarea>
+                                </div>
+                            </div>
+
+                            <!-- External Link Option -->
+                            <div class="full-width">
+                                <label class="gl-label">External Registration Link (Optional)</label>
+                                <div class="input-group">
+                                    <i class="fas fa-link"></i>
+                                    <input type="url" id="eventExtLink" class="gl-input"
+                                        placeholder="https://google.com/forms/...">
+                                </div>
+                                <small style="color: var(--text-light); margin-top: 0.3rem; display: block;">
+                                    If provided, "Register Now" will open this link. (Visible only for Ongoing events).
+                                </small>
+                            </div>
+
+                            <!-- Image -->
+                            <div class="full-width">
+                                <label class="gl-label">Event Banner</label>
+                                <div class="image-upload-wrapper">
+                                    <input type="text" id="eventImage" class="gl-input mb-2"
+                                        placeholder="Image URL (Optional)">
+                                    <div class="file-drop-area">
+                                        <i class="fas fa-cloud-upload-alt"></i>
+                                        <span>Or drag & drop image here (Max 10MB)</span>
+                                        <input type="file" id="eventImageFile" accept="image/*">
+                                    </div>
+                                    <img id="imagePreview" class="image-preview hidden" src="" alt="Preview">
+                                </div>
+                            </div>
+
+                            <!-- Reg Settings -->
+                            <div class="divider full-width"></div>
+
+                            <div>
+                                <label class="gl-label">Registration Type</label>
+                                <div class="input-group">
+                                    <select id="regType" class="gl-input">
+                                        <option value="Individual">Individual</option>
+                                        <option value="Team">Team</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="gl-label">Total Limit</label>
+                                <div class="input-group">
+                                    <input type="number" id="regLimit" class="gl-input" min="1" placeholder="e.g. 50">
+                                </div>
+                            </div>
+                            <div id="teamLimitContainer" style="display:none;">
+                                <label class="gl-label">Max Team Size</label>
+                                <div class="input-group">
+                                    <input type="number" id="teamSizeLimit" class="gl-input" min="2" value="2">
+                                </div>
+                            </div>
+
+                            <div class="full-width">
+                                <label class="gl-label">Form Options</label>
+                                <div class="checkbox-group">
+                                    <label class="custom-checkbox">
+                                        <input type="checkbox" id="askDept" checked>
+                                        <span class="checkmark"></span>
+                                        Ask Department
+                                    </label>
+                                    <label class="custom-checkbox">
+                                        <input type="checkbox" id="askContact" checked>
+                                        <span class="checkmark"></span>
+                                        Ask Contact
+                                    </label>
+                                    <label class="custom-checkbox">
+                                        <input type="checkbox" id="askFile" checked>
+                                        <span class="checkmark"></span>
+                                        Allow File Upload
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="full-width">
+                                <label class="gl-label">Display Options</label>
+                                <div class="checkbox-group">
+                                    <label class="custom-checkbox">
+                                        <input type="checkbox" id="showRegisterBtn" checked>
+                                        <span class="checkmark"></span>
+                                        Show Register Button
+                                    </label>
+                                    <label class="custom-checkbox">
+                                        <input type="checkbox" id="showCoordinator" checked>
+                                        <span class="checkmark"></span>
+                                        Show Student Coordinator
+                                    </label>
+                                </div>
                             </div>
                         </div>
-                    </div>
-                    <br>
-                    <button type="submit" class="btn btn-primary">Create Event</button>
-                    <p id="createMsg" style="margin-top: 1rem;"></p>
-                </form>
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary btn-lg icon-btn">
+                                <i class="fas fa-paper-plane"></i> Publish Event
+                            </button>
+                        </div>
+                    </form>
+                </div>
             </section>
 
             <!-- Manage Events -->
             <section id="manage-events" class="panel-section">
-                <h2>Manage Events</h2>
-                <br>
-                <table class="data-table">
-                    <thead>
-                        <tr>
-                            <th>Title</th>
-                            <th>Date</th>
-                            <th>Status</th>
-                            <th>Registrants</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody id="eventsTableBody">
-                        <!-- Loaded dynamically -->
-                    </tbody>
-                </table>
+                <div class="section-header-admin">
+                    <h1>Manage Events</h1>
+                    <p>Edit or remove existing events.</p>
+                </div>
+
+                <div class="card table-card">
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Event Title</th>
+                                    <th>Date</th>
+                                    <th>Status</th>
+                                    <th>Registrants</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="eventsTableBody">
+                                <!-- Loaded dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
             </section>
 
             <!-- Archive -->
             <section id="archive" class="panel-section">
-                <h2>Archived Events</h2>
-                <br>
-                <table class="data-table">
-                    <thead>
-                        <tr>
-                            <th>Title</th>
-                            <th>Completed Date</th>
-                            <th>Total Students</th>
-                            <th>Export</th>
-                        </tr>
-                    </thead>
-                    <tbody id="archiveTableBody">
-                        <!-- Loaded dynamically -->
-                    </tbody>
-                </table>
+                <div class="section-header-admin">
+                    <h1>Archive</h1>
+                    <p>View past events and export data.</p>
+                </div>
+
+                <div class="card table-card">
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Title</th>
+                                    <th>Completed Date</th>
+                                    <th>Total Students</th>
+                                    <th>Export</th>
+                                </tr>
+                            </thead>
+                            <tbody id="archiveTableBody">
+                                <!-- Loaded dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
             </section>
         </main>
     </div>
 
+    <!-- Scripts -->
     <script src="js/script.js"></script>
     <script>
-        // Loading Screen Logic
-        window.addEventListener('load', () => {
-            const loader = document.getElementById('loadingScreen');
-            if (loader) {
-                setTimeout(() => {
-                    loader.style.opacity = '0';
-                    setTimeout(() => {
-                        loader.style.display = 'none';
-                    }, 500);
-                }, 800); // Minimum visibility time
-            }
-        });
+        // Inline script for basic auth check and sidebar toggle purely for immediate UX
 
-        // Admin Gatekeeper Logic
-        // Listen to Auth State
-        firebase.auth().onAuthStateChanged(user => {
-            if (user) {
-                // Check if user is in the global ADMIN_EMAILS list
-                const admins = (typeof ADMIN_EMAILS !== 'undefined') ? ADMIN_EMAILS : ['admin@vfstr.edu.in', 'testadmin@example.com', '25132008@vfstr.edu.in'];
+        // Mobile Sidebar Toggle
+        const sidebarToggle = document.getElementById('sidebarToggle');
+        const sidebar = document.getElementById('adminSidebar');
+        const overlay = document.createElement('div');
+        overlay.className = 'sidebar-overlay';
+        document.body.appendChild(overlay);
 
-                if (admins.includes(user.email)) {
-                    // Authorized - Stay on page
-                    console.log("Admin Authorized:", user.email);
-                } else {
-                    // Unauthorized - Redirect
-                    console.warn("Access Denied for:", user.email);
-                    alert("Access Denied: You are not an administrator.");
-                    window.location.href = 'adminlogin.html';
-                }
-            } else {
-                // Not Logged In - Redirect
-                console.log("Not logged in, redirecting...");
-                window.location.href = 'adminlogin.html';
-            }
-        });
-
-        // Logout override for header button
-        document.getElementById('logoutBtn').addEventListener('click', () => {
-            firebase.auth().signOut().then(() => {
-                window.location.href = 'adminlogin.html';
+        if (sidebarToggle) {
+            sidebarToggle.addEventListener('click', () => {
+                sidebar.classList.toggle('active');
+                overlay.classList.toggle('active');
             });
+        }
+
+        overlay.addEventListener('click', () => {
+            sidebar.classList.remove('active');
+            overlay.classList.remove('active');
         });
 
-        // Simple tab switcher
-        function showPanel(panelId) {
-            document.querySelectorAll('.panel-section').forEach(p => p.classList.remove('active'));
-            document.querySelectorAll('.sidebar-btn').forEach(b => b.classList.remove('active'));
+        // Auth Logic moved to script.js but initialized here
+        // (Keep the critical auth check close to page load if needed, but script.js handles it nicely)
 
-            document.getElementById(panelId).classList.add('active');
-            // Highlight button (simple lookup)
-            event.target.classList.add('active');
+        window.addEventListener('load', () => {
+            // Ensure loading screen is handled by script.js or falls back
+        });
+
+        function showPanel(panelId) {
+            // Hide all sections
+            document.querySelectorAll('.panel-section').forEach(p => p.classList.remove('active'));
+            // Remove active from all nav items
+            document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+
+            // Show target
+            const target = document.getElementById(panelId);
+            if (target) target.classList.add('active');
+
+            // Highlight nav
+            const navBtn = document.querySelector(`button[onclick="showPanel('${panelId}')"]`);
+            if (navBtn) navBtn.classList.add('active');
+
+            // Close mobile sidebar if open
+            if (window.innerWidth <= 1024) {
+                sidebar.classList.remove('active');
+                overlay.classList.remove('active');
+            }
         }
     </script>
 </body>

@@ -5,11 +5,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>VFSTR Events Portal</title>
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/style.css?v=5">
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <!-- Firebase SDK (Frontend) -->
     <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-auth-compat.js"></script>
@@ -19,11 +21,15 @@
 
 <body>
     <!-- Loading Screen -->
-    <div id="loadingScreen">
+    <div id="loadingScreen" class="loading-screen">
         <div class="loader-content">
-            <img src="images/logo.png" alt="VFSTR Logo" class="loader-logo">
-            <div class="spinner"></div>
-            <div class="loading-text">Loading Portal...</div>
+            <div class="logo-wrapper">
+                <img src="images/logo.png" alt="VFSTR Logo" class="loader-logo">
+            </div>
+            <div class="spinner-container">
+                <div class="spinner"></div>
+            </div>
+            <div class="loading-text">VFSTR Events Portal</div>
         </div>
     </div>
 
@@ -44,59 +50,90 @@
         <div class="hero-content">
             <h2>Discover & Register for <br><span>University Events</span></h2>
             <p>Your one-stop portal for all academic, cultural, and sports events at VFSTR.</p>
-            <a href="#events-section" class="btn btn-cta">Explore Events</a>
+            <a href="#events-controls" class="btn btn-cta">Explore Events</a>
         </div>
     </main>
 
-    <section id="events-section" class="container">
-        <div class="section-header">
-            <h3>Happening Now</h3>
-        </div>
 
-        <!-- Ongoing Events Container -->
-        <div id="ongoing-events-container" class="events-grid ongoing-grid">
-            <!-- Ongoing events loaded here -->
-            <div class="loading-state" style="display:none;">No ongoing events at the moment.</div>
-        </div>
+    <section id="main-content" class="container" style="position: relative; z-index: 10;">
 
-        <div class="section-divider"></div>
-
-        <div class="section-header">
-            <h3>Upcoming Events</h3>
+        <!-- Global Filters Control -->
+        <div id="events-controls" class="events-controls-container">
+            <div class="filters-header">
+                <h3>Explore Events</h3>
+                <p>Filter by department, year, or type.</p>
+            </div>
             <div class="filters-bar">
-                <select id="filterDept" class="form-input filter-select">
-                    <option value="ALL">All Departments</option>
-                    <option value="CSE">CSE</option>
-                    <option value="ECE">ECE</option>
-                    <option value="EEE">EEE</option>
-                    <option value="MECH">MECH</option>
-                    <option value="CIVIL">CIVIL</option>
-                    <option value="IT">IT</option>
-                    <option value="BIOTECH">BIOTECH</option>
-                </select>
-                <select id="filterYear" class="form-input filter-select">
-                    <option value="All Years">All Years</option>
-                    <option value="First Year">First Year</option>
-                    <option value="Second Year">Second Year</option>
-                    <option value="Third Year">Third Year</option>
-                    <option value="Fourth Year">Fourth Year</option>
-                </select>
-                <select id="filterType" class="form-input filter-select">
-                    <option value="All Types">All Event Types</option>
-                    <option value="Workshop">Workshop</option>
-                    <option value="Seminar">Seminar</option>
-                    <option value="Hackathon">Hackathon</option>
-                    <option value="Technical Fest">Technical Fest</option>
-                    <option value="Cultural Fest">Cultural Fest</option>
-                    <option value="Sports">Sports</option>
-                    <option value="Conference">Conference</option>
-                    <option value="Guest Lecture">Guest Lecture</option>
-                </select>
+                <div class="filter-wrapper">
+                    <i class="fa-solid fa-filter"></i>
+                    <select id="filterDept" class="form-input filter-select">
+                        <option value="ALL">All Departments</option>
+                        <option value="CSE">CSE</option>
+                        <option value="ECE">ECE</option>
+                        <option value="EEE">EEE</option>
+                        <option value="MECH">MECH</option>
+                        <option value="CIVIL">CIVIL</option>
+                        <option value="IT">IT</option>
+                        <option value="BIOTECH">BIOTECH</option>
+                    </select>
+                </div>
+
+                <div class="filter-wrapper">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                    <select id="filterYear" class="form-input filter-select">
+                        <option value="All Years">All Years</option>
+                        <option value="First Year">First Year</option>
+                        <option value="Second Year">Second Year</option>
+                        <option value="Third Year">Third Year</option>
+                        <option value="Fourth Year">Fourth Year</option>
+                    </select>
+                </div>
+
+                <div class="filter-wrapper">
+                    <i class="fa-solid fa-layer-group"></i>
+                    <select id="filterType" class="form-input filter-select">
+                        <option value="All Types">All Event Types</option>
+                        <option value="Workshop">Workshop</option>
+                        <option value="Seminar">Seminar</option>
+                        <option value="Hackathon">Hackathon</option>
+                        <option value="Technical Fest">Technical Fest</option>
+                        <option value="Cultural Fest">Cultural Fest</option>
+                        <option value="Sports">Sports</option>
+                        <option value="Conference">Conference</option>
+                        <option value="Guest Lecture">Guest Lecture</option>
+                    </select>
+                </div>
+
+                <button onclick="resetFilters()" class="btn btn-outline btn-icon" title="Reset Filters">
+                    <i class="fa-solid fa-rotate-right"></i>
+                </button>
             </div>
         </div>
-        <div id="events-grid" class="events-grid">
-            <!-- Events will be loaded here dynamically -->
-            <div class="loading-state">Loading events...</div>
+
+        <!-- Section: Happening Now -->
+        <div id="ongoing-section" class="panel-section">
+            <div class="section-header"
+                style="text-align: left; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 10px;">
+                <h3 style="margin:0; font-size: 1.8rem;">Ongoing Events</h3>
+                <span class="badge-pulse"
+                    style="background:var(--secondary-color); width:12px; height:12px; border-radius:50%; display:inline-block;"></span>
+            </div>
+            <div id="ongoing-events-grid" class="events-grid">
+                <!-- Ongoing Events Loaded Here -->
+            </div>
+            <div style="height: 3rem;"></div> <!-- Spacer -->
+        </div>
+
+        <!-- Section: Upcoming Events -->
+        <div id="upcoming-section" class="panel-section">
+            <div class="section-header" style="text-align: left; margin-bottom: 1.5rem;">
+                <h3 style="margin:0; font-size: 1.8rem;">Upcoming Events</h3>
+            </div>
+
+            <div id="events-grid" class="events-grid">
+                <!-- Upcoming Events Loaded Here -->
+                <div class="loading-state">Loading events...</div>
+            </div>
         </div>
     </section>
 
@@ -165,8 +202,8 @@
                             required>
                     </div>
                     <div class="form-group-modal" id="fieldFile">
-                        <label>Upload ID/Document (Optional)</label>
-                        <input type="file" id="regFile" class="form-input-modal file-input">
+                        <label>Upload ID/Document</label>
+                        <input type="file" id="regFile" class="form-input-modal file-input" required>
                         <small style="color:#888; display:block; margin-top:5px;">Max size: 10MB</small>
                     </div>
                 </div>
@@ -175,25 +212,55 @@
                 <div id="teamMembersContainer" class="form-section team-section hidden">
                     <div class="team-header">
                         <label class="team-label">Team Members</label>
-                        <button type="button" id="addMemberBtn" class="btn btn-sm btn-outline">+ Add Member</button>
+                        <button type="button" id="addMemberBtn" class="btn btn-sm btn-outline">+ Add
+                            Member</button>
                     </div>
                     <div id="teamMembersList" class="team-list">
                         <!-- Dynamic Inputs -->
                     </div>
                 </div>
 
-                <button type="submit" class="btn btn-primary btn-block">Confirm Registration</button>
+                <button type="button" onclick="showPreview()" class="btn btn-primary btn-block">Review Details</button>
             </form>
         </div>
     </div>
 
+    <!-- Preview Modal -->
+    <div id="previewModal" class="modal hidden">
+        <div class="modal-content" style="max-width: 500px;">
+            <div class="modal-header">
+                <h3>Review Registration</h3>
+                <span onclick="closePreviewModal()" class="close-modal">&times;</span>
+            </div>
+            <div class="preview-content" style="margin-bottom: 20px;">
+                <!-- Preview details populated by JS -->
+                <div id="previewData"></div>
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <button onclick="closePreviewModal()" class="btn btn-outline" style="flex: 1;">Edit</button>
+                <button onclick="submitRegistration()" class="btn btn-primary" style="flex: 1;">Confirm &
+                    Register</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div id="successModal" class="modal hidden">
+        <div class="modal-content" style="max-width: 400px; text-align: center; padding: 2rem;">
+            <div
+                style="width: 60px; height: 60px; background: #28a745; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem; font-size: 2rem;">
+                <i class="fa-solid fa-check"></i>
+            </div>
+            <h3 style="margin-bottom: 10px;">Registration Successful!</h3>
+            <p style="color: #666; margin-bottom: 20px;">Your registration has been confirmed.</p>
+            <button onclick="closeSuccessModal()" class="btn btn-primary btn-block">Done</button>
+        </div>
+    </div>
+
     <!-- Details Modal -->
-    <div id="detailsModal" class="modal hidden"
-        style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:1000; display:flex; justify-content:center; align-items:center;">
-        <div class="modal-content"
-            style="background:white; padding:2rem; border-radius:12px; width:90%; max-width:600px; position:relative; max-height: 90vh; overflow-y: auto;">
-            <span onclick="closeDetailsModal()"
-                style="position:absolute; top:15px; right:20px; font-size:1.5rem; cursor:pointer;">&times;</span>
+    <div id="detailsModal" class="modal hidden">
+        <div class="modal-content-wrapper">
+            <span onclick="closeDetailsModal()" class="close-modal-btn">&times;</span>
             <div id="detailsContent">
                 <!-- content populated by js -->
             </div>
@@ -201,7 +268,32 @@
     </div>
 
     <footer class="app-footer">
-        <p>&copy; <span id="currentYear"></span> VFSTR Deemed to be University. <br>All rights reserved.</p>
+        <div class="footer-content">
+            <div class="footer-brand">
+                <h4>VFSTR Events Portal</h4>
+                <p>Connecting students with campus life.</p>
+            </div>
+
+            <div class="footer-credits">
+
+                <div class="footer-social">
+                    <a href="https://www.instagram.com/vignansuniversityhyd/" class="social-icon" title="Instagram"><i
+                            class="fa-brands fa-instagram"></i></a>
+                    <a href="https://www.linkedin.com/company/vignan-s-foundation-of-science-technology-research/"
+                        class="social-icon" title="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+                    <a href="https://www.youtube.com/@VignanUniversityAP" class="social-icon" title="Youtube"><i
+                            class="fa-brands fa-youtube"></i></a>
+                    <a href="https://vignan.ac.in/hyd/" class="social-icon" title="Website"><i
+                            class="fa-solid fa-globe"></i></a>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>Developed by <span class="developer-names">Shravan Kumar ( CSE )</span> <br>and <span
+                    class="developer-names">K Pranav Reddy ( TA )</span></p>
+            <p>&copy; <span id="currentYear"></span> VFSTR Deemed to be University. <br>All rights reserved.</p>
+        </div>
+
     </footer>
 
     <script src="js/script.js?v=2"></script>

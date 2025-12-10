@@ -13,18 +13,18 @@ const PORT = process.env.PORT || 3000;
 app.use(cors());
 app.use(bodyParser.json({ limit: '50mb' }));
 app.use(bodyParser.urlencoded({ extended: true, limit: '50mb' }));
-app.use(express.static(path.join(__dirname, '../public')));
+app.use(express.static(path.join(__dirname, 'public')));
 
 // View Engine (optional, using static html heavily as per prompt context, but ejs is good for dynamic)
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 
 // Import Firebase Admin
-const { admin, db } = require('./firebaseAdmin');
+const { admin, db } = require('./src/firebaseAdmin');
 
 // Routes (Placeholders)
 app.get('/', (req, res) => {
-    res.sendFile(path.join(__dirname, '../public/index.html'));
+    res.sendFile(path.join(__dirname, 'public/index.html'));
 });
 
 // API Routes
